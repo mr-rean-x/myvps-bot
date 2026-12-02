@@ -53,13 +53,14 @@ SSH_PORT=$SSH_PORT
 EOF
 chmod 600 .env
 
-# --- requirements (purano pip e --break-system-packages thake na) ---
+# --- requirements (purano pip e --break-system-packages thake na; Debian package conflict hole --ignore-installed) ---
 echo "Requirements install kortesi..."
 if pip3 install --help 2>/dev/null | grep -q "break-system-packages"; then
-  pip3 install --break-system-packages -r requirements.txt
+  PIP_FLAGS="--break-system-packages"
 else
-  pip3 install -r requirements.txt
+  PIP_FLAGS=""
 fi
+pip3 install $PIP_FLAGS -r requirements.txt || pip3 install $PIP_FLAGS --ignore-installed -r requirements.txt
 
 # --- start bot (purano instance thakle age bondho kore) ---
 pkill -f "python3 -u main.py" 2>/dev/null || true
