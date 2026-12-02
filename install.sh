@@ -35,6 +35,11 @@ read -p "Root password dao (Password button er jonno, skip korte Enter dao): " R
 read -p "SSH host dao (skip korte Enter dao): " SSH_HOST < /dev/tty
 read -p "SSH port dao (skip korte Enter dao): " SSH_PORT < /dev/tty
 
+# SSH host clean koro (pura "ssh root@IP" dhalale sudhu IP nibo)
+SSH_HOST="${SSH_HOST#ssh }"
+SSH_HOST="${SSH_HOST#root@}"
+SSH_HOST="${SSH_HOST%% *}"
+
 if [ -z "$BOT_TOKEN" ]; then echo "Bot token dao nai — bondho."; exit 1; fi
 if [ -z "$OWNER_ID" ]; then echo "User ID dao nai — bondho."; exit 1; fi
 
@@ -48,9 +53,13 @@ SSH_PORT=$SSH_PORT
 EOF
 chmod 600 .env
 
-# --- requirements ---
+# --- requirements (purano pip e --break-system-packages thake na) ---
 echo "Requirements install kortesi..."
-pip3 install --break-system-packages -r requirements.txt
+if pip3 install --help 2>/dev/null | grep -q "break-system-packages"; then
+  pip3 install --break-system-packages -r requirements.txt
+else
+  pip3 install -r requirements.txt
+fi
 
 # --- start bot (purano instance thakle age bondho kore) ---
 pkill -f "python3 -u main.py" 2>/dev/null || true
